@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="pt-br">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Maki Style XL - Mapeado</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+        :root {
+            --rosa-claro: #ffb3d9;
+            --bg-escuro: #0a050a;
+            --bg-menu: #120613;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; outline: none; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background-color: #000; 
+            display: flex; justify-content: center; align-items: center; 
+            height: 100vh; overflow: hidden;
+        }
+
+        #teiaCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+
+        #loginScreen {
+            position: fixed; width: 100%; height: 100%; background: #000; z-index: 1000;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .login-card {
+            width: 85%; max-width: 380px; padding: 40px; background: var(--bg-escuro); 
+            border: 2px solid var(--rosa-claro); border-radius: 40px; text-align: center;
+        }
+        .login-card h2 { color: var(--rosa-claro); font-size: 22px; margin-bottom: 30px; font-weight: 900; }
+        .login-card input {
+            width: 100%; padding: 18px; background: #000; border: 2px solid rgba(255, 179, 217, 0.4);
+            border-radius: 20px; color: #fff; margin-bottom: 20px; text-align: center; font-size: 18px;
+        }
+        .login-card button {
+            width: 100%; padding: 18px; background: var(--rosa-claro); border: none;
+            border-radius: 20px; font-weight: 900; color: #000; cursor: pointer;
+        }
+
+        .panel {
+            display: none; width: 95%; max-width: 420px; background: var(--bg-escuro); 
+            border: 2px solid var(--rosa-claro); border-radius: 45px; overflow: hidden;
+            box-shadow: 0 0 30px rgba(255, 179, 217, 0.2); position: relative;
+        }
+
+        .header {
+            padding: 20px; text-align: center; border-bottom: 1.5px solid rgba(255, 179, 217, 0.2);
+            font-size: 16px; font-weight: 900; color: #fff; letter-spacing: 2px;
+        }
+
+        .main { display: flex; height: 460px; position: relative; }
+
+        .menu { width: 95px; background: var(--bg-menu); border-right: 1.5px solid rgba(255, 179, 217, 0.1); }
+        .menu-btn {
+            padding: 22px 0; display: flex; flex-direction: column; align-items: center;
+            gap: 8px; font-size: 10px; color: #fff; opacity: 0.4; cursor: pointer;
+        }
+        .menu-btn i { font-size: 24px; }
+        .menu-btn.active { opacity: 1; color: var(--rosa-claro); background: rgba(255, 179, 217, 0.05); border-left: 5px solid var(--rosa-claro); }
+
+        .container { flex: 1; padding: 25px; overflow-y: auto; padding-bottom: 90px; }
+        .content { display: none; }
+        .content.active { display: block; }
+
+        .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .row label { color: #fff; font-size: 14px; font-weight: 600; }
+
+        .tg { position: relative; width: 42px; height: 22px; }
+        .tg input { opacity: 0; width: 0; height: 0; }
+        .sld { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #222; transition: .4s; border-radius: 30px; border: 1px solid rgba(255,179,217,0.2); }
+        .sld:before { position: absolute; content: ""; height: 16px; width: 16px; left: 2px; bottom: 2px; background-color: #fff; transition: .4s; border-radius: 50%; }
+        input:checked + .sld { background-color: var(--rosa-claro); border-color: var(--rosa-claro); }
+        input:checked + .sld:before { transform: translateX(20px); }
+
+        .label-style { display: block; font-size: 11px; color: var(--rosa-claro); margin-bottom: 8px; font-weight: 900; text-transform: uppercase; }
+        .range { width: 100%; height: 5px; accent-color: var(--rosa-claro); appearance: none; background: #333; border-radius: 10px; margin-bottom: 5px; }
+        .info-val { text-align: right; font-size: 12px; color: #fff; margin-bottom: 15px; font-weight: bold; }
+
+        .select-box { width: 100%; background: #000; border: 1.5px solid var(--rosa-claro); color: #fff; padding: 10px; border-radius: 12px; font-size: 13px; font-weight: bold; }
+
+        .btn-game {
+            position: absolute; bottom: 20px; left: 115px; right: 20px;
+            padding: 15px; background: var(--rosa-claro); border: none;
+            color: #000; border-radius: 15px; font-size: 12px; font-weight: 900;
+            cursor: pointer; text-transform: uppercase;
+        }
+    </style>
+ </head>
+ <body>
+
+  <canvas id="teiaCanvas"></canvas>
+
+  <div id="loginScreen">
+      <div class="login-card">
+          <h2>MAKI SYSTEM</h2>
+          <input type="password" id="key" placeholder="CHAVE STYLE">
+          <button onclick="auth()">LOGAR NO SISTEMA</button>
+      </div>
+  </div>
+
+  <div class="panel" id="pnl">
+   <div class="header">AUXÍLIO MAKI</div>
+   <div class="main">
+    <div class="menu">
+     <div class="menu-btn active" onclick="tab(event, 'a')"><i class="fas fa-crosshairs"></i><span>AIMBOT</span></div>
+     <div class="menu-btn" onclick="tab(event, 'ar')"><i class="fas fa-bullseye"></i><span>ARMA</span></div>
+     <div class="menu-btn" onclick="tab(event, 'f')"><i class="fas fa-bolt"></i><span>FPS</span></div>
+     <div class="menu-btn" onclick="tab(event, 'i')"><i class="fas fa-info-circle"></i><span>INFO</span></div>
+    </div>
+
+    <div class="container">
+     <div id="a" class="content active">
+      <div class="row"><label>Aimbot</label><label class="tg"><input type="checkbox" id="map_aimbot"><span class="sld"></span></label></div>
+      <div class="row"><label>Aumentar Precisão</label><label class="tg"><input type="checkbox" id="map_precisao_aim"><span class="sld"></span></label></div>
+      <div class="row"><label>Ativar FOV</label><label class="tg"><input type="checkbox" id="map_ativar_fov"><span class="sld"></span></label></div>
+      
+      <span class="label-style">FOV</span>
+      <input type="range" min="0" max="100" value="0" class="range" id="map_fov_val" oninput="v(this, 'fv')"><div class="info-val" id="fv">0%</div>
+
+      <span class="label-style">FORÇA DA PUXADA</span>
+      <input type="range" min="0" max="100" value="0" class="range" id="map_puxada_val" oninput="v(this, 'sv')"><div class="info-val" id="sv">0%</div>
+      
+      <span class="label-style">PRIORIDADE</span>
+      <select class="select-box" id="map_prioridade">
+          <option value="head">CABEÇA</option>
+          <option value="neck">PESCOÇO</option>
+          <option value="chin">QUEIXO</option>
+      </select>
+     </div>
+
+     <div id="ar" class="content">
+      <div class="row"><label>Sem Recuo</label><label class="tg"><input type="checkbox" id="map_no_recoil"><span class="sld"></span></label></div>
+      <div class="row"><label>Aumentar Precisão</label><label class="tg"><input type="checkbox" id="map_arma_precisao"><span class="sld"></span></label></div>
+     </div>
+
+     <div id="f" class="content">
+      <div class="row"><label>Forçar +120 FPS</label><label class="tg"><input type="checkbox" id="map_fps"><span class="sld"></span></label></div>
+      <div class="row"><label>Otimização Rápida</label><label class="tg"><input type="checkbox" id="map_otimizacao"><span class="sld"></span></label></div>
+     </div>
+
+     <div id="i" class="content" style="text-align:center; color:#fff;">
+         <p>@maki_style VIP</p><br><p style="color:var(--rosa-claro);">SAFE ✅</p>
+     </div>
+    </div>
+    <button class="btn-game" id="map_btn_injetar">Injetar no Freefire</button>
+   </div>
+  </div>
+
+  <script>
+    // --- FUNÇÕES DE INTERFACE ---
+    function auth() {
+        if(document.getElementById('key').value === "Style") {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('pnl').style.display = 'block';
+        } else { alert("Chave Style incorreta!"); }
+    }
+    function tab(e, id) {
+        document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(id).classList.add('active'); e.currentTarget.classList.add('active');
+    }
+    function v(el, id) { document.getElementById(id).innerText = el.value + "%"; }
+
+    // --- MAPEAMENTO DE FUNÇÕES (CONEXÃO COM INJETOR) ---
+    // Esta função simula o envio dos dados para o seu sistema C++ ou Mod Menu
+    function sendCommand(feature, value) {
+        console.log("Comando enviado: " + feature + " -> " + value);
+        // Exemplo: se estiver usando um WebView num App Android:
+        // if(window.Android) { window.Android.setCheat(feature, value); }
+    }
+
+    // Escutando mudanças nos switches e sliders
+    document.querySelectorAll('input, select').forEach(el => {
+        el.addEventListener('change', () => {
+            let val = el.type === 'checkbox' ? el.checked : el.value;
+            sendCommand(el.id, val);
+        });
+    });
+
+    document.getElementById('map_btn_injetar').onclick = function() {
+        sendCommand("INJECT", "START");
+        window.location.href='freefire://';
+    };
+
+    // --- ANIMAÇÃO TEIA ---
+    const canvas = document.getElementById('teiaCanvas');
+    const ctx = canvas.getContext('2d');
+    let dots = [];
+    canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+    for (let i = 0; i < 40; i++) { dots.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, vx: (Math.random()-0.5)*0.8, vy: (Math.random()-0.5)*0.8 }); }
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "rgba(255, 179, 217, 0.4)"; ctx.strokeStyle = "rgba(255, 179, 217, 0.15)";
+        dots.forEach(d => {
+            d.x += d.vx; d.y += d.vy;
+            if (d.x < 0 || d.x > canvas.width) d.vx *= -1; if (d.y < 0 || d.y > canvas.height) d.vy *= -1;
+            ctx.beginPath(); ctx.arc(d.x, d.y, 2, 0, Math.PI * 2); ctx.fill();
+            dots.forEach(d2 => {
+                let dist = Math.hypot(d.x - d2.x, d.y - d2.y);
+                if (dist < 110) { ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d2.x, d2.y); ctx.stroke(); }
+            });
+        });
+        requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+ </body>
+</html>
